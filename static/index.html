@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Screener</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #7c3aed, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .upload-area {
+      border: 2px dashed #333;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .upload-area:hover { border-color: #7c3aed; }
+    .upload-area.has-file { border-color: #3b82f6; background: #1e1e2e; }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+    .upload-text { color: #888; font-size: 0.9rem; }
+    .upload-filename { color: #3b82f6; font-size: 0.9rem; margin-top: 6px; font-weight: 500; }
+
+    textarea {
+      width: 100%;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 0.9rem;
+      padding: 14px;
+      resize: vertical;
+      min-height: 140px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { outline: none; border-color: #7c3aed; }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #7c3aed, #3b82f6);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Results */
+    #results { display: none; width: 100%; max-width: 680px; }
+
+    .score-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #7c3aed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #7c3aed;
+      line-height: 1;
+    }
+
+    .score-label { font-size: 0.7rem; color: #888; }
+
+    .verdict {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .verdict.strong { background: #14532d; color: #4ade80; }
+    .verdict.good { background: #1e3a5f; color: #60a5fa; }
+    .verdict.partial { background: #451a03; color: #fb923c; }
+    .verdict.weak { background: #3b0764; color: #e879f9; }
+
+    .section-scores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-score-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .section-score-card .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+
+    .section-score-card .name {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .skill-tag {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .skill-tag.matched { background: #14532d; color: #4ade80; }
+    .skill-tag.missing { background: #3b0764; color: #e879f9; }
+
+    .feedback-box {
+      background: #111;
+      border-left: 3px solid #7c3aed;
+      border-radius: 0 10px 10px 0;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      color: #888;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #2a2a2a;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <h1>Resume Screener</h1>
+  <p class="subtitle">RAG-powered ATS scoring with semantic matching</p>
+
+  <div class="card">
+    <label>RESUME (PDF)</label>
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="resumeFile" accept=".pdf" onchange="handleFile(this)"/>
+      <div class="upload-icon">📄</div>
+      <div class="upload-text">Click to upload your resume PDF</div>
+      <div class="upload-filename" id="fileName"></div>
+    </div>
+
+    <label>JOB DESCRIPTION</label>
+    <textarea id="jdText" placeholder="Paste the job description here..."></textarea>
+
+    <button id="submitBtn" onclick="submitForm()" disabled>Analyze Resume</button>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    Analyzing resume with AI...
+  </div>
+
+  <div id="results">
+    <div class="card">
+      <div class="score-ring">
+        <div class="score-circle">
+          <div class="score-number" id="atsScore">--</div>
+          <div class="score-label">ATS SCORE</div>
+        </div>
+        <span class="verdict" id="verdict"></span>
+      </div>
+
+      <div class="section-title">Section Scores</div>
+      <div class="section-scores" id="sectionScores"></div>
+
+      <div class="section-title">Matched Skills</div>
+      <div class="skills-grid" id="matchedSkills"></div>
+
+      <div class="section-title">Missing Skills</div>
+      <div class="skills-grid" id="missingSkills"></div>
+
+      <div class="section-title">Feedback</div>
+      <div class="feedback-box" id="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    function handleFile(input) {
+      const file = input.files[0];
+      if (file) {
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('uploadArea').classList.add('has-file');
+        checkReady();
+      }
+    }
+
+    document.getElementById('jdText').addEventListener('input', checkReady);
+
+    function checkReady() {
+      const hasFile = document.getElementById('resumeFile').files.length > 0;
+      const hasJD = document.getElementById('jdText').value.trim().length > 10;
+      document.getElementById('submitBtn').disabled = !(hasFile && hasJD);
+    }
+
+    async function submitForm() {
+      const file = document.getElementById('resumeFile').files[0];
+      const jd = document.getElementById('jdText').value.trim();
+
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      const formData = new FormData();
+      formData.append('resume', file);
+      formData.append('job_description', jd);
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/score', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        renderResults(data);
+      } catch (err) {
+        alert('Error connecting to API. Make sure the server is running.');
+      } finally {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('submitBtn').disabled = false;
+      }
+    }
+
+    function renderResults(data) {
+      document.getElementById('atsScore').textContent = data.ats_score;
+
+      const verdictEl = document.getElementById('verdict');
+      verdictEl.textContent = data.verdict;
+      const vmap = { 'Strong Match': 'strong', 'Good Match': 'good', 'Partial Match': 'partial', 'Weak Match': 'weak' };
+      verdictEl.className = 'verdict ' + (vmap[data.verdict] || 'partial');
+
+      // Section scores
+      const ss = document.getElementById('sectionScores');
+      ss.innerHTML = '';
+      for (const [name, val] of Object.entries(data.section_scores || {})) {
+        ss.innerHTML += `<div class="section-score-card"><div class="val">${val}</div><div class="name">${name}</div></div>`;
+      }
+
+      // Skills
+      document.getElementById('matchedSkills').innerHTML =
+        (data.matched_skills || []).map(s => `<span class="skill-tag matched">${s}</span>`).join('');
+      document.getElementById('missingSkills').innerHTML =
+        (data.missing_skills || []).map(s => `<span class="skill-tag missing">${s}</span>`).join('');
+
+      document.getElementById('feedback').textContent = data.feedback;
+
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
