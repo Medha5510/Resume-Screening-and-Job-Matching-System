@@ -42,8 +42,8 @@ resume-screener/
 │   └── index.html      # Frontend UI
 ├── data/resumes/       # Place resume PDFs here
 ├── app.py              # FastAPI application
-├── main.py             # End-to-end test script
-└── .env                # API keys (never commit)
+|__ main.py             # End-to-end test script
+
 ```
 
 ---
