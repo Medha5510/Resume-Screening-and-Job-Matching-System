@@ -1,5 +1,4 @@
 # parser.py
-import fitz  # PyMuPDF
 import re
 import json
 from pathlib import Path
