@@ -106,7 +106,6 @@ PDF → Parser → Section Chunks
 
 - Resumes must be text-based PDFs. Image-based/scanned PDFs won't extract correctly. Export from Overleaf or Google Docs for best results.
 - Embedding model downloads automatically on first run (~90MB) and is cached locally.
-- Never commit your `.env` file.
 
 ---
 
